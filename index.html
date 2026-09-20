@@ -15,6 +15,8 @@
 <meta name="format-detection" content="telephone=no" />
 <meta name="msapplication-tap-highlight" content="no" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23c8102e'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='white' font-family='PingFang SC, Helvetica, sans-serif' font-weight='bold'>剧</text></svg>" />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#c8102e" />
 
 <script src="https://sf3-scmcdn-cn.feishucdn.com/obj/feishu-static/miaoda/coding-unpkg-sdk/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
 <script src="https://sf3-scmcdn-cn.feishucdn.com/obj/feishu-static/miaoda/coding-unpkg-sdk/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
@@ -1145,13 +1147,86 @@
     .vip-badge { font-size: 11px; padding: 4px 10px; }
   }
 
-  /* 横屏手机 */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .video-section { aspect-ratio: auto; height: 100vh; height: 100dvh; }
+  /* ========== 横屏模式适配 ========== */
+  /* 手机横屏 */
+  @media (orientation: landscape) and (max-width: 900px) {
+    body { padding: 0; background: #000; display: block; }
+    .page-wrap { max-width: 100%; }
+    .app { box-shadow: none; min-height: 100vh; min-height: 100dvh; background: #fff; }
+    .nav-bar {
+      padding-top: calc(6px + var(--safe-top));
+      padding-bottom: 6px;
+      padding-left: calc(14px + var(--safe-left));
+      padding-right: calc(14px + var(--safe-right));
+    }
+    .nav-title { font-size: 16px; }
+    .video-section {
+      aspect-ratio: auto;
+      height: calc(100vh - 52px);
+      height: calc(100dvh - 52px);
+      max-height: calc(100vh - 52px);
+      max-height: calc(100dvh - 52px);
+    }
+    .video-viewport { height: 100%; }
+    .video-scale-wrap { height: 100%; }
+    .video-scale-wrap video { height: 100%; object-fit: contain; }
+    .video-controls { padding: 8px 14px; }
+    .control-row { padding: 4px 0; }
+    .ctrl-btn { width: 36px; height: 36px; }
     .info-section, .action-bar, .source-section, .episodes-section, .guess-like {
       padding-left: calc(20px + var(--safe-left));
       padding-right: calc(20px + var(--safe-right));
     }
+    .info-section { padding-top: 16px; padding-bottom: 12px; }
+    .cover-wrapper { width: 80px; }
+    .cover-img { width: 80px; height: 112px; }
+    .drama-title { font-size: 18px; }
+    .episodes-grid { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .episode-btn { padding: 8px 0; font-size: 13px; }
+    .guess-like-list { grid-template-columns: repeat(4, 1fr); }
+    .menu-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      min-width: auto;
+      max-height: 80vh;
+      overflow-y: auto;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.18);
+      padding: 6px 0 calc(12px + var(--safe-bottom));
+      animation: slideUp 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  /* iPad横屏 */
+  @media (orientation: landscape) and (min-width: 901px) and (max-width: 1366px) {
+    body { padding: 20px; align-items: flex-start; background: #f0f2f5; }
+    .page-wrap { max-width: 780px; }
+    .app { box-shadow: 0 8px 30px rgba(0,0,0,0.1); min-height: auto; border-radius: 12px; overflow: hidden; }
+    .video-section { aspect-ratio: 16 / 9; max-height: calc(100vh - 120px); }
+    .episodes-grid { grid-template-columns: repeat(7, 1fr); gap: 10px; }
+    .guess-like-list { grid-template-columns: repeat(4, 1fr); }
+    .info-section { padding: 20px; }
+    .cover-wrapper { width: 110px; }
+    .cover-img { width: 110px; height: 154px; }
+    .drama-title { font-size: 22px; }
+    .menu-panel { right: calc(50% - 390px + 12px); }
+  }
+
+  /* 大屏横屏（iPad Pro等） */
+  @media (orientation: landscape) and (min-width: 1367px) {
+    body { padding: 30px; align-items: flex-start; background: #f0f2f5; }
+    .page-wrap { max-width: 860px; }
+    .app { box-shadow: 0 8px 30px rgba(0,0,0,0.1); min-height: auto; border-radius: 12px; overflow: hidden; }
+    .video-section { aspect-ratio: 16 / 9; max-height: calc(100vh - 140px); }
+    .episodes-grid { grid-template-columns: repeat(8, 1fr); gap: 10px; }
+    .guess-like-list { grid-template-columns: repeat(4, 1fr); }
+    .info-section { padding: 24px; }
+    .cover-wrapper { width: 120px; }
+    .cover-img { width: 120px; height: 168px; }
+    .drama-title { font-size: 24px; }
+    .menu-panel { right: calc(50% - 430px + 12px); }
   }
 </style>
 </head>
@@ -2830,6 +2905,13 @@ function App() {
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App />);
+
+// 注册 Service Worker（PWA支持）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
 </script>
 
 </body>
