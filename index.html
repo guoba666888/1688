@@ -2018,6 +2018,7 @@ function App() {
   const vpRef = useRef(null);
   const sectionRef = useRef(null);
   const autoPlayRef = useRef(0); // 自动播放有效期（时间戳），换源二次加载也算数
+  const importedInEditRef = useRef(false); // 编辑模式下导入过视频，退出编辑时补一次自动播放
   const lastFsTapRef = useRef(0);
   const coverInputRef = useRef(null);
   const videoFileInputRef = useRef(null);
@@ -2091,6 +2092,16 @@ function App() {
   useEffect(() => {
     if (videoRef.current) videoRef.current.muted = muted;
   }, [muted, videoSrc]);
+
+  // 编辑模式里导入过视频，退出编辑模式时自动播放一次
+  useEffect(() => {
+    if (editMode || !importedInEditRef.current) return;
+    importedInEditRef.current = false;
+    const v = videoRef.current;
+    if (!v || !v.paused) return;
+    autoPlayRef.current = Date.now() + 10000;
+    tryAutoPlay();
+  }, [editMode]);
 
   const currentEp = state.episodes[state.currentEpisodeIndex];
   const activeSource = state.sources.find(s => s.active);
@@ -2463,6 +2474,7 @@ function App() {
     const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     try {
       autoPlayRef.current = Date.now() + 10000; // 导入后自动播放
+      if (editMode) importedInEditRef.current = true; // 退出编辑模式时补播
       setVideoLoading(true);
       await saveBlob(STORE_VIDEOS, videoId, file);
       setState(s => {
@@ -2490,6 +2502,7 @@ function App() {
     try {
       setMenuOpen(false);
       autoPlayRef.current = Date.now() + 10000;
+      if (editMode) importedInEditRef.current = true;
       setVideoLoading(true);
       await saveBlob(STORE_VIDEOS, videoId, file);
       // 先清掉各集原本独立的视频文件（同一个文件被多集引用时不重复删）
@@ -2934,7 +2947,7 @@ function App() {
                 <div className="menu-item danger" onClick={resetAll}>
                   <Icon.Reset /> 重置为默认
                 </div>
-                <div className="menu-ver">版本 2027-01-01 v5</div>
+                <div className="menu-ver">版本 2027-01-01 v6</div>
               </div>
             </>
           )}
