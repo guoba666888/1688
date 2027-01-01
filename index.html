@@ -138,6 +138,16 @@
   }
   .menu-item:active { background: #f5f5f5; }
   .menu-item.danger { color: #ff3b30; }
+  .menu-status {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #f0f0f0;
+    color: #999;
+    flex-shrink: 0;
+  }
+  .menu-status.on { background: rgba(200,16,46,0.1); color: var(--primary); }
 
   /* ========== 视频播放区域 ========== */
   .video-section {
@@ -299,6 +309,160 @@
     transition: opacity 0.3s;
   }
   .video-controls.hidden { opacity: 0; pointer-events: none; }
+
+  /* ========== 全屏模式 ========== */
+  .video-section.fs-active {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    max-height: none;
+    z-index: 9999;
+    background: #000;
+    padding-top: 0;
+  }
+  .video-section.fs-active .video-viewport { inset: 0; }
+  .video-section.fs-active .video-title-badge {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    font-size: 13px;
+  }
+  .video-section.fs-active .video-controls {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 全屏内选集侧边栏 */
+  .fs-sidebar {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: min(340px, 78vw);
+    background: rgba(16,16,18,0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    animation: fsSlideIn 0.22s ease-out;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  @keyframes fsSlideIn {
+    from { transform: translateX(100%); opacity: 0.4; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .fs-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .fs-sidebar-head .fs-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .fs-sidebar-head .fs-count {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+  }
+  .fs-close-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .fs-close-btn:active { background: rgba(255,255,255,0.25); }
+  .fs-ep-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px 16px;
+    overscroll-behavior: contain;
+  }
+  .fs-ep-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .fs-ep-btn {
+    position: relative;
+    background: rgba(255,255,255,0.09);
+    color: rgba(255,255,255,0.88);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: inherit;
+    min-height: 40px;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .fs-ep-btn:active { background: rgba(255,255,255,0.2); }
+  .fs-ep-btn.has-video { color: #fff; }
+  .fs-ep-btn.has-video::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.45);
+  }
+  .fs-ep-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .fs-ep-btn.active::after { background: rgba(255,255,255,0.9); }
+  .fs-sidebar-foot {
+    padding: 10px 14px 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .fs-exit-btn {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .fs-exit-btn:active { background: rgba(255,255,255,0.2); }
+  .fs-tip {
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    padding: 0 14px 12px;
+  }
   .progress-bar {
     width: 100%;
     height: 4px;
@@ -1311,6 +1475,8 @@ const defaultState = {
     progress: 0
   })),
   currentEpisodeIndex: 0,
+  autoNext: true,
+  loopPlay: false,
   coverImage: DEFAULT_COVER,
   episodesCollapsed: false,
   guessLikes: [
@@ -1459,6 +1625,23 @@ const Icon = {
   Fullscreen: () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+    </svg>
+  ),
+  FullscreenExit: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 3 3 3 3 9"/><polyline points="15 21 21 21 21 15"/><line x1="3" y1="3" x2="10" y2="10"/><line x1="21" y1="21" x2="14" y2="14"/>
+    </svg>
+  ),
+  Sound: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    </svg>
+  ),
+  SoundOff: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+      <line x1="15" y1="9" x2="21" y2="15"/><line x1="21" y1="9" x2="15" y2="15"/>
     </svg>
   ),
   Reset: () => (
@@ -1747,7 +1930,16 @@ function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showControls, setShowControls] = useState(true);
-  const [loopPlay, setLoopPlay] = useState(false);
+  const loopPlay = state.loopPlay === true;
+  // 循环播放 / 自动续播 互斥：开一个自动关掉另一个
+  const setLoopPlay = (v) => {
+    setState(s => ({ ...s, loopPlay: v, autoNext: v ? false : s.autoNext }));
+    showToast(v ? "已开启循环播放（自动续播已关闭）" : "已关闭循环播放");
+  };
+  const setAutoNextOption = (v) => {
+    setState(s => ({ ...s, autoNext: v, loopPlay: v ? false : s.loopPlay }));
+    showToast(v ? "已开启自动续播下一集（循环播放已关闭）" : "已关闭自动续播下一集");
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -1769,11 +1961,19 @@ function App() {
   const [apiSettingInput, setApiSettingInput] = useState("");
   const [vipCodeInput, setVipCodeInput] = useState("");
   const [activating, setActivating] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [nativeFs, setNativeFs] = useState(false);   // 原生全屏
+  const [cssFs, setCssFs] = useState(false);         // 兼容全屏（iOS 等不支持元素全屏时）
+  const [fsSidebar, setFsSidebar] = useState(false); // 全屏内的选集侧边栏
 
   const videoRef = useRef(null);
   const vpRef = useRef(null);
+  const sectionRef = useRef(null);
+  const autoPlayRef = useRef(false);
+  const lastFsTapRef = useRef(0);
   const coverInputRef = useRef(null);
   const videoFileInputRef = useRef(null);
+  const videoSyncInputRef = useRef(null);
   const glInputRefs = useRef({});
   const controlsTimeoutRef = useRef(null);
   const gridRef = useRef(null);
@@ -1798,6 +1998,39 @@ function App() {
   }, [state.currentEpisodeIndex, state.episodes.length, episodesCollapsed]);
 
   const videoZoom = useZoomPan(0.5, 3);
+
+  // 全屏状态（原生 + 兼容）
+  const fsActive = nativeFs || cssFs;
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const isNative = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      setNativeFs(isNative);
+      if (!isNative) setFsSidebar(false);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+    };
+  }, []);
+
+  // 兼容全屏时锁定页面滚动
+  useEffect(() => {
+    if (cssFs) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+      setFsSidebar(false);
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [cssFs]);
+
+  // 静音状态同步到 video
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = muted;
+  }, [muted, videoSrc]);
 
   const currentEp = state.episodes[state.currentEpisodeIndex];
   const activeSource = state.sources.find(s => s.active);
@@ -1945,8 +2178,35 @@ function App() {
       }
     }
   };
-  const onCanPlay = () => setVideoLoading(false);
+  const onCanPlay = () => {
+    setVideoLoading(false);
+    if (autoPlayRef.current) tryAutoPlay();
+  };
   const onWaiting = () => setVideoLoading(true);
+
+  // 自动播放（含被拦截时静音兜底）
+  const tryAutoPlay = () => {
+    const v = videoRef.current;
+    if (!v || !v.paused) { autoPlayRef.current = false; return; }
+    v.play().then(() => {
+      autoPlayRef.current = false;
+      setIsPlaying(true);
+      setShowControls(false);
+    }).catch(() => {
+      v.muted = true;
+      setMuted(true);
+      v.play().then(() => {
+        autoPlayRef.current = false;
+        setIsPlaying(true);
+        setShowControls(false);
+        showToast("已自动播放（静音），点右下喇叭开启声音");
+      }).catch(() => {
+        autoPlayRef.current = false;
+        setIsPlaying(false);
+        setShowControls(true);
+      });
+    });
+  };
 
   const onVideoEnded = () => {
     if (loopPlay) {
@@ -1958,8 +2218,13 @@ function App() {
       return;
     }
     setIsPlaying(false);
+    if (state.autoNext === false) {
+      setShowControls(true);
+      return; // 关闭自动续播：播完停在本集
+    }
     if (state.currentEpisodeIndex < state.episodes.length - 1) {
       setTimeout(() => {
+        autoPlayRef.current = true; // 自动续播下一集
         setState(s => ({ ...s, currentEpisodeIndex: s.currentEpisodeIndex + 1 }));
         showToast("即将播放下一集");
       }, 1000);
@@ -2004,15 +2269,73 @@ function App() {
   };
 
   const toggleFullscreen = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else if (v.requestFullscreen) {
-      v.requestFullscreen();
-    } else if (v.webkitEnterFullscreen) {
-      v.webkitEnterFullscreen();
+    // 退出全屏
+    if (fsActive) {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (err) {}
+      setNativeFs(false);
+      setCssFs(false);
+      setFsSidebar(false);
+      return;
     }
+    // 进入全屏：对整个播放区域做全屏，才能叠加选集侧边栏
+    const el = sectionRef.current;
+    if (!el) return;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      try {
+        const p = req.call(el);
+        if (p && typeof p.catch === "function") {
+          p.catch(() => setCssFs(true)); // 浏览器拒绝 → 用兼容全屏
+        }
+      } catch (err) {
+        setCssFs(true);
+      }
+    } else {
+      // iOS Safari 不支持元素全屏 → 用兼容全屏
+      setCssFs(true);
+    }
+    setShowControls(true);
+    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    controlsTimeoutRef.current = setTimeout(() => {
+      if (!videoRef.current?.paused) setShowControls(false);
+    }, 3000);
+  };
+
+  // 全屏内轻点屏幕：弹出 / 收起选集侧边栏（视频继续播放）
+  const handleFsTap = () => {
+    const now = Date.now();
+    if (now - lastFsTapRef.current < 320) return; // 双击放大时不误触
+    lastFsTapRef.current = now;
+    setFsSidebar(v => !v);
+    setShowControls(true);
+    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    controlsTimeoutRef.current = setTimeout(() => {
+      if (!videoRef.current?.paused) setShowControls(false);
+    }, 3000);
+  };
+
+  // 全屏侧边栏选集：切换后自动播放
+  const playEpisodeFromFs = (index) => {
+    if (!isVipActive && index >= VIP_FREE_EPISODES) {
+      showToast("请先激活会员");
+      return;
+    }
+    if (index === state.currentEpisodeIndex) {
+      setFsSidebar(false);
+      return;
+    }
+    saveProgress();
+    autoPlayRef.current = true;
+    setState(s => ({ ...s, currentEpisodeIndex: index }));
+    setFsSidebar(false);
+    showToast(`第 ${index + 1} 集`);
   };
 
   const onVideoMouseMove = () => {
@@ -2057,6 +2380,7 @@ function App() {
     if (!file) return;
     const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     try {
+      autoPlayRef.current = true; // 导入后自动播放
       setVideoLoading(true);
       await saveBlob(STORE_VIDEOS, videoId, file);
       setState(s => {
@@ -2064,11 +2388,38 @@ function App() {
         eps[s.currentEpisodeIndex] = { ...eps[s.currentEpisodeIndex], videoId, progress: 0 };
         return { ...s, episodes: eps };
       });
-      setVideoSrc(URL.createObjectURL(file));
-      setVideoLoading(false);
+      // 视频由 useEffect 从本地库加载完成后再自动播放，避免二次换源导致停住
       showToast("视频已导入");
     } catch (err) {
       console.error(err);
+      autoPlayRef.current = false;
+      setVideoLoading(false);
+      showToast("视频保存失败");
+    }
+    e.target.value = "";
+  };
+
+  // 导入一集视频，同步到所有集
+  const onSyncAllVideoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      setMenuOpen(false);
+      autoPlayRef.current = true;
+      setVideoLoading(true);
+      await saveBlob(STORE_VIDEOS, videoId, file);
+      // 先清掉各集原本独立的视频文件（同一个文件被多集引用时不重复删）
+      const oldIds = [...new Set(state.episodes.map(ep => ep.videoId).filter(Boolean))];
+      oldIds.forEach(id => { if (id !== videoId) delBlob(STORE_VIDEOS, id).catch(() => {}); });
+      setState(s => ({
+        ...s,
+        episodes: s.episodes.map(ep => ({ ...ep, videoId, progress: 0 }))
+      }));
+      showToast(`已同步到全部 ${state.episodes.length} 集`);
+    } catch (err) {
+      console.error(err);
+      autoPlayRef.current = false;
       setVideoLoading(false);
       showToast("视频保存失败");
     }
@@ -2128,7 +2479,11 @@ function App() {
     e.stopPropagation();
     if (state.episodes.length <= 1) { showToast("至少保留一集"); return; }
     const ep = state.episodes[index];
-    if (ep.videoId) delBlob(STORE_VIDEOS, ep.videoId).catch(() => {});
+    // 同一个视频被多集共用时（同步所有集），只在最后一集删除时才真正删文件
+    if (ep.videoId) {
+      const stillUsed = state.episodes.some((o, i) => i !== index && o.videoId === ep.videoId);
+      if (!stillUsed) delBlob(STORE_VIDEOS, ep.videoId).catch(() => {});
+    }
     setState(s => {
       const eps = s.episodes.filter((_, i) => i !== index);
       let newIdx = s.currentEpisodeIndex;
@@ -2190,10 +2545,14 @@ function App() {
     const prevLen = state.episodes.length;
     let deletedVideoIds = [];
     if (target < prevLen) {
-      state.episodes.slice(target).forEach(ep => {
-        if (ep.videoId) deletedVideoIds.push(ep.videoId);
+      const kept = state.episodes.slice(0, target);
+      const removed = state.episodes.slice(target);
+      // 只删没被保留集共用的视频文件
+      removed.forEach(ep => {
+        if (ep.videoId && !kept.some(k => k.videoId === ep.videoId)) deletedVideoIds.push(ep.videoId);
       });
     }
+    deletedVideoIds = [...new Set(deletedVideoIds)];
     deletedVideoIds.forEach(id => delBlob(STORE_VIDEOS, id).catch(() => {}));
 
     setState(s => {
@@ -2464,6 +2823,25 @@ function App() {
                 <div className="menu-item" onClick={() => { setCountModalOpen(true); setMenuOpen(false); }}>
                   <Icon.List /> 设置集数
                 </div>
+                <div className="menu-item" onClick={() => setLoopPlay(!loopPlay)}>
+                  <Icon.Repeat /> 循环播放本集
+                  <span className={`menu-status ${loopPlay ? "on" : ""}`}>
+                    {loopPlay ? "已开启" : "已关闭"}
+                  </span>
+                </div>
+                <div className="menu-item" onClick={() => setAutoNextOption(state.autoNext === false)}>
+                  <Icon.PlatformPlay /> 自动续播下一集
+                  <span className={`menu-status ${state.autoNext !== false ? "on" : ""}`}>
+                    {state.autoNext !== false ? "已开启" : "已关闭"}
+                  </span>
+                </div>
+                <div className="menu-item" onClick={() => {
+                  setMenuOpen(false);
+                  if (!confirm(`将用这一个视频同步全部 ${state.episodes.length} 集？\n原有各集的视频会被替换（文字、集数、封面不变）。`)) return;
+                  videoSyncInputRef.current?.click();
+                }}>
+                  <Icon.PlatformPlay /> 导入一集视频 同步所有集
+                </div>
                 <div className="menu-item" onClick={clearAllVideos}>
                   <Icon.Trash /> 清除所有视频
                 </div>
@@ -2478,6 +2856,7 @@ function App() {
         {/* 隐藏文件输入 */}
         <input ref={coverInputRef} type="file" accept="image/*" className="hidden-input" onChange={onCoverUpload} />
         <input ref={videoFileInputRef} type="file" accept="video/*" className="hidden-input" onChange={onVideoUpload} />
+        <input ref={videoSyncInputRef} type="file" accept="video/*" className="hidden-input" onChange={onSyncAllVideoUpload} />
         {state.guessLikes.map(g => (
           <input
             key={g.id}
@@ -2491,7 +2870,8 @@ function App() {
 
         {/* 视频播放区域 */}
         <div
-          className="video-section"
+          ref={sectionRef}
+          className={`video-section ${fsActive ? "fs-active" : ""}`}
           onMouseMove={onVideoMouseMove}
           onMouseLeave={() => isPlaying && setShowControls(false)}
           onClick={(e) => {
@@ -2512,9 +2892,14 @@ function App() {
             onTouchEnd={handleVpMouseUp}
             onDoubleClick={handleVpDblClick}
             onClick={(e) => {
-              if (!editMode && !e.target.closest(".video-controls") && !e.target.closest(".zoom-controls")) {
-                if (videoZoom.scale <= 1.01) togglePlay();
+              if (editMode) return;
+              if (e.target.closest(".video-controls") || e.target.closest(".zoom-controls") || e.target.closest(".fs-sidebar")) return;
+              if (fsActive) {
+                // 全屏：轻点屏幕弹出选集侧边栏，视频继续播放
+                handleFsTap();
+                return;
               }
+              if (videoZoom.scale <= 1.01) togglePlay();
             }}
           >
             <div className="video-scale-wrap" style={{ transform: videoZoom.transform }}>
@@ -2578,15 +2963,60 @@ function App() {
                   <span className="quality-tag">{activeSource?.name || "清晰度"}</span>
                   <button
                     className={`ctrl-btn ${loopPlay ? "active" : ""}`}
-                    onClick={() => { setLoopPlay(!loopPlay); showToast(loopPlay ? "已关闭循环播放" : "已开启循环播放"); }}
+                    onClick={() => setLoopPlay(!loopPlay)}
                     title={loopPlay ? "关闭循环播放" : "开启循环播放"}
                     style={loopPlay ? { color: "#ff3b4f" } : {}}
                   >
                     <Icon.Repeat />
                   </button>
-                  <button className="select-ep-btn" onClick={scrollToEpisodes}>选集</button>
-                  <button className="ctrl-btn" onClick={toggleFullscreen}><Icon.Fullscreen /></button>
+                  <button
+                    className="ctrl-btn"
+                    onClick={() => {
+                      const v = videoRef.current;
+                      if (!v) return;
+                      const next = !v.muted;
+                      v.muted = next;
+                      setMuted(next);
+                    }}
+                    title={muted ? "开启声音" : "静音"}
+                  >
+                    {muted ? <Icon.SoundOff /> : <Icon.Sound />}
+                  </button>
+                  <button className="select-ep-btn" onClick={fsActive ? () => setFsSidebar(true) : scrollToEpisodes}>选集</button>
+                  <button className="ctrl-btn" onClick={toggleFullscreen}>
+                    {fsActive ? <Icon.FullscreenExit /> : <Icon.Fullscreen />}
+                  </button>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* 全屏选集侧边栏 */}
+          {fsActive && fsSidebar && (
+            <div className="fs-sidebar" onClick={(e) => e.stopPropagation()}>
+              <div className="fs-sidebar-head">
+                <div className="fs-title">
+                  剧集列表
+                  <span className="fs-count">共 {state.episodes.length} 集</span>
+                </div>
+                <button className="fs-close-btn" onClick={() => setFsSidebar(false)} aria-label="关闭">×</button>
+              </div>
+              <div className="fs-ep-scroll">
+                <div className="fs-ep-grid">
+                  {state.episodes.map((ep, i) => (
+                    <button
+                      key={ep.id}
+                      className={`fs-ep-btn ${i === state.currentEpisodeIndex ? "active" : ""} ${ep.videoId ? "has-video" : ""}`}
+                      onClick={() => playEpisodeFromFs(i)}
+                    >
+                      {ep.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="fs-tip">轻点屏幕可收起 / 打开选集</div>
+              <div className="fs-sidebar-foot">
+                <button className="fs-exit-btn" onClick={toggleFullscreen}>退出全屏</button>
               </div>
             </div>
           )}
