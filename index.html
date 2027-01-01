@@ -2566,7 +2566,22 @@ function App() {
       setVipModalOpen(true);
       return;
     }
+    const targetEp = state.episodes[index];
+    const hasVideo = !!targetEp?.videoId;
     saveProgress();
+
+    // 点的是当前这一集：暂停着就直接续播，不重新加载
+    if (index === state.currentEpisodeIndex) {
+      if (hasVideo && videoRef.current && videoRef.current.paused) {
+        autoPlayRef.current = Date.now() + 20000;
+        tryAutoPlay();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // 已导入视频的集：切过去后自动播放；没视频的不自动播
+    if (hasVideo) autoPlayRef.current = Date.now() + 20000;
     setState(s => ({ ...s, currentEpisodeIndex: index }));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -2961,7 +2976,7 @@ function App() {
                 <div className="menu-item danger" onClick={resetAll}>
                   <Icon.Reset /> 重置为默认
                 </div>
-                <div className="menu-ver">版本 2027-01-01 v8</div>
+                <div className="menu-ver">版本 2027-01-01 v9</div>
               </div>
             </>
           )}
