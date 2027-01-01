@@ -148,6 +148,14 @@
     flex-shrink: 0;
   }
   .menu-status.on { background: rgba(200,16,46,0.1); color: var(--primary); }
+  .menu-ver {
+    padding: 6px 16px 10px;
+    font-size: 11px;
+    color: #c0c0c0;
+    text-align: center;
+    border-top: 0.5px solid var(--border-light);
+    margin-top: 4px;
+  }
 
   /* ========== 视频播放区域 ========== */
   .video-section {
@@ -283,6 +291,14 @@
     cursor: pointer;
   }
   .edit-mode .video-section:hover .video-import-overlay { opacity: 1; }
+  /* 手机/平板没有 hover：编辑模式下让「替换视频」按钮一直可见、可点 */
+  @media (hover: none), (pointer: coarse) {
+    .edit-mode .video-import-overlay {
+      opacity: 1;
+      background: rgba(0,0,0,0.25);
+    }
+    .edit-mode .video-import-btn { box-shadow: 0 6px 22px rgba(0,0,0,0.5); }
+  }
   .video-import-btn {
     padding: 10px 20px;
     background: var(--primary);
@@ -311,7 +327,8 @@
   .video-controls.hidden { opacity: 0; pointer-events: none; }
 
   /* ========== 全屏模式 ========== */
-  .video-section.fs-active {
+  /* 兼容全屏：手机/平板统一用这一种，纯 CSS 覆盖层，点击一定可用 */
+  .video-section.fs-css {
     position: fixed;
     top: 0; left: 0;
     width: 100vw;
@@ -321,26 +338,57 @@
     max-height: none;
     z-index: 9999;
     background: #000;
-    padding-top: 0;
+    padding: 0;
   }
-  .video-section.fs-active .video-viewport { inset: 0; }
-  .video-section.fs-active .video-title-badge {
+  /* 原生全屏：交给浏览器全屏，元素本身不再改定位，避免安卓全屏后触控失效 */
+  .video-section.fs-native {
+    aspect-ratio: auto;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    background: #000;
+    padding: 0;
+  }
+  .video-section.fs-css .video-viewport,
+  .video-section.fs-native .video-viewport { inset: 0; }
+  .video-section.fs-css .video-title-badge,
+  .video-section.fs-native .video-title-badge {
     top: calc(10px + env(safe-area-inset-top, 0px));
     left: calc(14px + env(safe-area-inset-left, 0px));
     font-size: 13px;
   }
-  .video-section.fs-active .video-controls {
+  .video-section.fs-css .video-controls,
+  .video-section.fs-native .video-controls {
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* 全屏右上角退出按钮（始终可见，防止卡住出不来） */
+  .fs-exit-fab {
+    position: absolute;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    z-index: 30;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    border: none;
+    font-size: 17px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .fs-exit-fab:active { background: rgba(0,0,0,0.8); }
 
   /* 全屏内选集侧边栏 */
   .fs-sidebar {
     position: absolute;
     top: 0; right: 0; bottom: 0;
     width: min(340px, 78vw);
-    background: rgba(16,16,18,0.95);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(16,16,18,0.97);
     border-left: 1px solid rgba(255,255,255,0.08);
     z-index: 20;
     display: flex;
@@ -1969,7 +2017,7 @@ function App() {
   const videoRef = useRef(null);
   const vpRef = useRef(null);
   const sectionRef = useRef(null);
-  const autoPlayRef = useRef(false);
+  const autoPlayRef = useRef(0); // 自动播放有效期（时间戳），换源二次加载也算数
   const lastFsTapRef = useRef(0);
   const coverInputRef = useRef(null);
   const videoFileInputRef = useRef(null);
@@ -2026,6 +2074,18 @@ function App() {
     }
     return () => { document.body.style.overflow = ""; };
   }, [cssFs]);
+
+  // 安卓/手机按返回键时退出全屏，而不是直接退出网页
+  useEffect(() => {
+    const onPop = () => {
+      setCssFs(prev => {
+        if (prev) setFsSidebar(false);
+        return false;
+      });
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // 静音状态同步到 video
   useEffect(() => {
@@ -2180,28 +2240,26 @@ function App() {
   };
   const onCanPlay = () => {
     setVideoLoading(false);
-    if (autoPlayRef.current) tryAutoPlay();
+    // 自动播放在有效期内尝试（换源时会二次触发，仍然算数）
+    if (Date.now() < autoPlayRef.current) tryAutoPlay();
   };
   const onWaiting = () => setVideoLoading(true);
 
   // 自动播放（含被拦截时静音兜底）
   const tryAutoPlay = () => {
     const v = videoRef.current;
-    if (!v || !v.paused) { autoPlayRef.current = false; return; }
+    if (!v || !v.paused) return;
     v.play().then(() => {
-      autoPlayRef.current = false;
       setIsPlaying(true);
       setShowControls(false);
     }).catch(() => {
       v.muted = true;
       setMuted(true);
       v.play().then(() => {
-        autoPlayRef.current = false;
         setIsPlaying(true);
         setShowControls(false);
         showToast("已自动播放（静音），点右下喇叭开启声音");
       }).catch(() => {
-        autoPlayRef.current = false;
         setIsPlaying(false);
         setShowControls(true);
       });
@@ -2224,7 +2282,7 @@ function App() {
     }
     if (state.currentEpisodeIndex < state.episodes.length - 1) {
       setTimeout(() => {
-        autoPlayRef.current = true; // 自动续播下一集
+        autoPlayRef.current = Date.now() + 10000; // 自动续播下一集
         setState(s => ({ ...s, currentEpisodeIndex: s.currentEpisodeIndex + 1 }));
         showToast("即将播放下一集");
       }, 1000);
@@ -2268,39 +2326,63 @@ function App() {
     videoRef.current.currentTime = Math.max(0, Math.min(duration, pct * duration));
   };
 
-  const toggleFullscreen = () => {
-    // 退出全屏
-    if (fsActive) {
+  // 是否触屏设备（手机/平板）
+  const isTouchDevice = () => {
+    try {
+      return window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+        (navigator.maxTouchPoints || 0) > 0;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  // 退出全屏（原生 / 兼容）
+  const exitFullscreen = () => {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        const p = document.exitFullscreen();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (err) {}
+    // 兼容全屏是压在历史记录里的一层，退出时一起退掉，避免多按一次返回
+    if (cssFs) {
       try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          const p = document.exitFullscreen();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
+        if (history.state && history.state.__videoFs) history.back();
+      } catch (err) {}
+    }
+    setNativeFs(false);
+    setCssFs(false);
+    setFsSidebar(false);
+  };
+
+  const toggleFullscreen = () => {
+    if (fsActive) { exitFullscreen(); return; }
+
+    // 手机 / 平板：统一用兼容全屏，避免安卓原生全屏后点不动
+    if (isTouchDevice()) {
+      setCssFs(true);
+      try {
+        if (!history.state || !history.state.__videoFs) {
+          history.pushState({ __videoFs: true }, "");
         }
       } catch (err) {}
-      setNativeFs(false);
-      setCssFs(false);
-      setFsSidebar(false);
-      return;
-    }
-    // 进入全屏：对整个播放区域做全屏，才能叠加选集侧边栏
-    const el = sectionRef.current;
-    if (!el) return;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if (req) {
-      try {
-        const p = req.call(el);
-        if (p && typeof p.catch === "function") {
-          p.catch(() => setCssFs(true)); // 浏览器拒绝 → 用兼容全屏
+    } else {
+      const el = sectionRef.current;
+      const req = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+      if (req) {
+        try {
+          const p = req.call(el);
+          if (p && typeof p.catch === "function") p.catch(() => setCssFs(true));
+        } catch (err) {
+          setCssFs(true);
         }
-      } catch (err) {
+      } else {
         setCssFs(true);
       }
-    } else {
-      // iOS Safari 不支持元素全屏 → 用兼容全屏
-      setCssFs(true);
     }
+
     setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
@@ -2332,7 +2414,7 @@ function App() {
       return;
     }
     saveProgress();
-    autoPlayRef.current = true;
+    autoPlayRef.current = Date.now() + 10000;
     setState(s => ({ ...s, currentEpisodeIndex: index }));
     setFsSidebar(false);
     showToast(`第 ${index + 1} 集`);
@@ -2380,7 +2462,7 @@ function App() {
     if (!file) return;
     const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     try {
-      autoPlayRef.current = true; // 导入后自动播放
+      autoPlayRef.current = Date.now() + 10000; // 导入后自动播放
       setVideoLoading(true);
       await saveBlob(STORE_VIDEOS, videoId, file);
       setState(s => {
@@ -2388,11 +2470,12 @@ function App() {
         eps[s.currentEpisodeIndex] = { ...eps[s.currentEpisodeIndex], videoId, progress: 0 };
         return { ...s, episodes: eps };
       });
-      // 视频由 useEffect 从本地库加载完成后再自动播放，避免二次换源导致停住
+      // 立即用本地文件预览（原有行为保留），随后从本地库加载播放
+      setVideoSrc(URL.createObjectURL(file));
       showToast("视频已导入");
     } catch (err) {
       console.error(err);
-      autoPlayRef.current = false;
+      autoPlayRef.current = 0;
       setVideoLoading(false);
       showToast("视频保存失败");
     }
@@ -2406,7 +2489,7 @@ function App() {
     const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     try {
       setMenuOpen(false);
-      autoPlayRef.current = true;
+      autoPlayRef.current = Date.now() + 10000;
       setVideoLoading(true);
       await saveBlob(STORE_VIDEOS, videoId, file);
       // 先清掉各集原本独立的视频文件（同一个文件被多集引用时不重复删）
@@ -2419,7 +2502,7 @@ function App() {
       showToast(`已同步到全部 ${state.episodes.length} 集`);
     } catch (err) {
       console.error(err);
-      autoPlayRef.current = false;
+      autoPlayRef.current = 0;
       setVideoLoading(false);
       showToast("视频保存失败");
     }
@@ -2835,6 +2918,9 @@ function App() {
                     {state.autoNext !== false ? "已开启" : "已关闭"}
                   </span>
                 </div>
+                <div className="menu-item" onClick={() => { setMenuOpen(false); videoFileInputRef.current?.click(); }}>
+                  <Icon.Export /> 导入视频（当前集）
+                </div>
                 <div className="menu-item" onClick={() => {
                   setMenuOpen(false);
                   if (!confirm(`将用这一个视频同步全部 ${state.episodes.length} 集？\n原有各集的视频会被替换（文字、集数、封面不变）。`)) return;
@@ -2848,6 +2934,7 @@ function App() {
                 <div className="menu-item danger" onClick={resetAll}>
                   <Icon.Reset /> 重置为默认
                 </div>
+                <div className="menu-ver">版本 2027-01-01 v5</div>
               </div>
             </>
           )}
@@ -2871,7 +2958,7 @@ function App() {
         {/* 视频播放区域 */}
         <div
           ref={sectionRef}
-          className={`video-section ${fsActive ? "fs-active" : ""}`}
+          className={`video-section ${cssFs ? "fs-css" : ""} ${nativeFs ? "fs-native" : ""}`}
           onMouseMove={onVideoMouseMove}
           onMouseLeave={() => isPlaying && setShowControls(false)}
           onClick={(e) => {
@@ -2938,6 +3025,15 @@ function App() {
             />
             <span> </span>第{state.currentEpisodeIndex + 1}集
           </div>
+
+          {/* 全屏退出按钮（始终可见） */}
+          {fsActive && !fsSidebar && (
+            <button
+              className="fs-exit-fab"
+              onClick={(e) => { e.stopPropagation(); exitFullscreen(); }}
+              aria-label="退出全屏"
+            >✕</button>
+          )}
 
           {/* 编辑模式视频上传遮罩 */}
           {editMode && (
