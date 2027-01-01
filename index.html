@@ -511,37 +511,49 @@
     color: rgba(255,255,255,0.4);
     padding: 0 14px 12px;
   }
+  /* 进度条：外层只做点击热区，轨道和已播放填充各占 4px，避免盒模型把高度算成 0 */
   .progress-bar {
     width: 100%;
-    height: 4px;
-    background: rgba(255,255,255,0.25);
-    border-radius: 3px;
+    height: 16px;
+    background: transparent;
     position: relative;
     cursor: pointer;
     z-index: 5;
-    padding: 6px 0;
+    display: flex;
+    align-items: center;
     margin: -6px 0;
   }
-  .progress-bar:active .progress-fill::after { transform: translateY(-50%) scale(1.4); }
+  .progress-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 4px;
+    background: rgba(255,255,255,0.28);
+    border-radius: 3px;
+  }
+  .progress-bar:active .progress-fill::after { transform: translateY(-50%) scale(1.08); }
   .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ffb03a 0%, #ff9500 55%, #ff7a00 100%);
-    box-shadow: 0 0 8px rgba(255,149,0,0.55);
-    border-radius: 2px;
     position: relative;
+    height: 4px;
+    background: linear-gradient(90deg, #ffb03a 0%, #ff9500 55%, #ff7a00 100%);
+    box-shadow: 0 0 8px rgba(255,149,0,0.6);
+    border-radius: 2px;
+    z-index: 1;
   }
   .progress-fill::after {
     content: "";
     position: absolute;
-    right: -5px;
+    right: -4px;
     top: 50%;
     transform: translateY(-50%);
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 18px;
     background: #fff;
-    border: 2px solid #ff9500;
-    border-radius: 50%;
-    box-shadow: 0 0 6px rgba(255,149,0,0.7);
+    border-radius: 4px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.35);
   }
   .control-row {
     display: flex;
@@ -2949,7 +2961,7 @@ function App() {
                 <div className="menu-item danger" onClick={resetAll}>
                   <Icon.Reset /> 重置为默认
                 </div>
-                <div className="menu-ver">版本 2027-01-01 v7</div>
+                <div className="menu-ver">版本 2027-01-01 v8</div>
               </div>
             </>
           )}
